@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Route du Pneu - Facturation</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  </head>
+  <body>
+    <!-- Login Page -->
+    <div class="login-container" id="loginPage">
+      <div class="login-box">
+        <img src="logo_routedupneu.png" class="logo" alt="Logo" />
+        <h1 class="login-title">Route du Pneu</h1>
+        <input
+          type="text"
+          id="username"
+          class="login-input"
+          placeholder="Nom d'utilisateur"
+        />
+        <input
+          type="password"
+          id="password"
+          class="login-input"
+          placeholder="Mot de passe"
+        />
+        <button class="login-btn" onclick="login()">Connexion</button>
+      </div>
+    </div>
+
+    <!-- Main App -->
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <p>Génération du PDF en cours...</p>
+    </div>
+
+    <div class="container" id="appContainer">
+      <div class="header">
+        <img src="logo_routedupneu.png" class="logo" alt="Logo" />
+        <div class="header-text">
+          <h1>Route du Pneu</h1>
+          <p>Système de Facturation - Changement de Pneus</p>
+        </div>
+      </div>
+
+      <div class="main-content">
+        <!-- Client Info -->
+        <div class="form-section">
+          <h2>Informations Client</h2>
+          <div class="form-group">
+            <label for="clientName">Nom du Client *</label>
+            <input type="text" id="clientName" required />
+          </div>
+          <div class="form-group">
+            <label for="clientAddress">Adresse</label>
+            <textarea id="clientAddress" rows="3"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="clientPhone">Téléphone</label>
+            <input type="tel" id="clientPhone" />
+          </div>
+          <div class="form-group">
+            <label for="vehicleMake">Marque du Véhicule</label>
+            <input type="text" id="vehicleMake" />
+          </div>
+          <div class="form-group">
+            <label for="vehicleModel">Modèle</label>
+            <input type="text" id="vehicleModel" />
+          </div>
+          <div class="form-group">
+            <label for="vehiclePlate">Plaque d'immatriculation</label>
+            <input type="text" id="vehiclePlate" />
+          </div>
+        </div>
+
+        <!-- Invoice Info -->
+        <div class="form-section">
+          <h2>Informations Facture</h2>
+          <div class="form-group">
+            <label for="invoiceNumber">Numéro de Facture</label>
+            <input type="text" id="invoiceNumber" readonly />
+          </div>
+          <div class="form-group">
+            <label for="invoiceDate">Date</label>
+            <input type="date" id="invoiceDate" />
+          </div>
+          <div class="form-group">
+            <label for="taxRate">Taux TVA (%)</label>
+            <select id="taxRate">
+              <option value="20">20% (Standard)</option>
+              <option value="10">10% (Réduit)</option>
+              <option value="5.5">5.5% (Réduit)</option>
+              <option value="0">0% (Exonéré)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Services -->
+      <div class="services-section">
+        <h2>Services et Pneus</h2>
+        <div id="servicesContainer"></div>
+        <button type="button" class="btn btn-primary" onclick="addService()">
+          Ajouter un Service
+        </button>
+      </div>
+
+      <!-- Preview Invoice -->
+      <div class="invoice-preview">
+        <div class="invoice-header">
+          <div>
+            <div class="invoice-title">FACTURE</div>
+            <div style="margin-top: 15px; color: #666; font-size: 14px">
+              <strong style="color: #1a1a1a; font-size: 18px"
+                >Route du Pneu</strong
+              ><br />
+              10 Rte de Tichemont<br />
+              54800 Jarny<br />
+              Tél: 07 48 52 03 30<br />
+            </div>
+          </div>
+          <div class="invoice-number">
+            <div style="font-size: 16px">
+              <strong>N°:</strong>
+              <span id="previewInvoiceNumber">FAC-001</span>
+            </div>
+            <div style="font-size: 16px; margin-top: 5px">
+              <strong>Date:</strong> <span id="previewDate"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="invoice-details">
+          <div>
+            <h3 style="color: #1a1a1a; margin-bottom: 15px; font-size: 18px">
+              Facturer à:
+            </h3>
+            <div id="previewClient" class="client-preview-box">
+              <div id="previewClientName" class="bold-text"></div>
+              <div id="previewClientAddress"></div>
+              <div id="previewClientPhone"></div>
+            </div>
+          </div>
+          <div>
+            <h3 style="color: #1a1a1a; margin-bottom: 15px; font-size: 18px">
+              Véhicule:
+            </h3>
+            <div id="previewVehicle" class="vehicle-preview-box">
+              <div id="previewVehicleMake" class="bold-text"></div>
+              <div id="previewVehicleModel"></div>
+              <div id="previewVehiclePlate"></div>
+            </div>
+          </div>
+        </div>
+
+        <table class="invoice-table">
+          <thead>
+            <tr>
+              <th>Description</th>
+              <th>Taille</th>
+              <th>Qté</th>
+              <th>Prix Unit.</th>
+              <th>Total HT</th>
+            </tr>
+          </thead>
+          <tbody id="previewServices"></tbody>
+        </table>
+
+        <div class="total-section">
+          <div class="total-line">
+            <span>Sous-total HT:</span>
+            <span id="subtotal">0.00 €</span>
+          </div>
+          <div class="total-line">
+            <span>TVA (<span id="previewTaxRate">20</span>%):</span>
+            <span id="taxAmount">0.00 €</span>
+          </div>
+          <div class="total-line total-final">
+            <span>TOTAL TTC:</span>
+            <span id="totalAmount">0.00 €</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="actions">
+        <button type="button" class="btn btn-success" onclick="generatePDF()">
+          Générer PDF
+        </button>
+        <button type="button" class="btn btn-primary" onclick="newInvoice()">
+          Nouvelle Facture
+        </button>
+        <button type="button" class="btn btn-danger" onclick="logout()">
+          Déconnexion
+        </button>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
